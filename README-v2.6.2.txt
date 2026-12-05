@@ -1,0 +1,1 @@
+Jalankan supabase/migrations/0262_notifications.sql di SQL Editor sebelum menyalin source. Patch berdasarkan v2.4–v2.6.1. Hapus bersifat per akun (hidden_at), bukan hapus global. Hapus semua mencakup seluruh riwayat saat aksi dijalankan. Notifikasi baru tetap muncul. Uji dengan dua akun admin. Tidak mengubah transaksi. Jalankan npx tsc --noEmit dan npm run dev.

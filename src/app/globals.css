@@ -1,0 +1,105 @@
+
+@import "tailwindcss";
+
+:root {
+  --background: #080b12;
+  --foreground: #f8fafc;
+  --primary: #6366f1;
+  --secondary: #38bdf8;
+  --card: #10141f;
+  --border: #202637;
+  --muted: #94a3b8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jakarta), Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #6366f1;
+  color: white;
+}
+
+.gradient-text {
+  background: linear-gradient(
+    90deg,
+    #818cf8,
+    #38bdf8,
+    #c084fc
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.grid-background {
+  background-image:
+    linear-gradient(
+      rgba(255,255,255,0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,0.035) 1px,
+      transparent 1px
+    );
+  background-size: 45px 45px;
+}
+
+.service-card {
+  background: linear-gradient(
+    145deg,
+    #141927,
+    #0c101a
+  );
+  border: 1px solid #202637;
+  transition: all 0.3s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  border-color: #6366f1;
+  box-shadow: 0 15px 45px rgba(99,102,241,0.12);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080b12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #343b50;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .service-card {
+    transition: none;
+  }
+}
+@media print { body * {visibility:hidden!important;} #invoice-print,#invoice-print * {visibility:visible!important;} #invoice-print {position:absolute;inset:0;width:100%;color:black!important;background:white!important;} }

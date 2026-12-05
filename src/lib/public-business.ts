@@ -1,0 +1,7 @@
+import 'server-only';
+import {connection} from 'next/server';
+import {createPublicClient} from '@/lib/supabase/public';
+import {siteConfig as defaults} from '@/data/site';
+import type {Project} from '@/types/project';
+export async function getSettings(){await connection();const {data,error}=await createPublicClient().from('site_settings').select('tagline,whatsapp,email,location').eq('id',1).maybeSingle();if(error)throw new Error('Pengaturan tidak tersedia');return {...defaults,...(data?{tagline:data.tagline,whatsapp:data.whatsapp??'',email:data.email??'',location:data.location}: {})};}
+export async function getProjects():Promise<Project[]>{await connection();const db=createPublicClient();const [p,s]=await Promise.all([db.from('projects').select('*',{count:'exact'}).eq('is_published',true).order('sort_order').limit(1000),db.from('services').select('id,slug').eq('is_active',true).limit(1000)]);if(p.error||s.error||p.count!==p.data?.length)throw new Error('Portofolio tidak tersedia');return (p.data??[]).map(r=>({id:r.id,slug:r.slug,title:r.title,category:r.category,description:r.description,overview:r.overview,year:r.year,client:r.client??'',role:r.role??'',technologies:r.technologies,features:r.features,thumbnail:r.thumbnail??'',gallery:r.gallery,featured:r.featured,serviceSlug:s.data?.find(x=>x.id===r.service_id)?.slug??'',demoUrl:r.demo_url??undefined,githubUrl:r.github_url??undefined}));}

@@ -1,0 +1,3 @@
+import {createClient} from '@/lib/supabase/server';
+import {privileged} from '@/lib/supabase/privileged';
+export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)return new Response('Forbidden',{status:403});const {id}=await params;const {data}=await db.from('payments').select('proof_path').eq('id',id).maybeSingle();if(!data?.proof_path)return new Response('Not found',{status:404});const r=await privileged().storage.from('payment-proofs').createSignedUrl(data.proof_path,60);if(r.error)return new Response('Not found',{status:404});return new Response(null,{status:302,headers:{Location:r.data.signedUrl,'Cache-Control':'private, no-store'}});}

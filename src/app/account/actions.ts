@@ -1,0 +1,6 @@
+'use server';
+import {createClient} from '@/lib/supabase/server';
+import {redirect} from 'next/navigation';
+import {revalidatePath} from 'next/cache';
+export async function accountAction(_:string,form:FormData):Promise<string>{const db=await createClient();const email=String(form.get('email')??'').trim();const password=String(form.get('password')??'');if(password.length<8)return 'Password minimal 8 karakter.';if(form.get('mode')==='register'){const r=await db.auth.signUp({email,password});if(r.error)return 'Pendaftaran gagal. Periksa email dan password.';if(!r.data.session)return 'Periksa email untuk konfirmasi akun, lalu masuk.';}else{const r=await db.auth.signInWithPassword({email,password});if(r.error)return 'Email atau password salah atau belum dikonfirmasi.';}const next=String(form.get('next')??''); const p=new URLSearchParams(next.startsWith('/order?')?next.slice(7):''); const safe=new URLSearchParams(); for(const k of ['service','package']){const v=p.get(k);if(v)safe.set(k,v);} revalidatePath('/', 'layout'); redirect(next==='/order'||next.startsWith('/order?')?'/order?'+safe.toString():'/dashboard');}
+export async function signOut(){const db=await createClient();await db.auth.signOut();redirect('/account');}
