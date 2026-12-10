@@ -39,11 +39,11 @@ async function FinanceContent() {
     goalResult,
   ] = await Promise.all([
     supabase
-      .from("finance_ledger")
-      .select("amount, payment_type", {
+      .from("payments")
+      .select("id, amount, payment_type, status, payment_date, order_id, orders!inner(id, order_number, service_title, total_price, customers!inner(full_name))", {
         count: "exact",
       })
-      .eq("status", "verified")
+      .order("payment_date", { ascending: false })
       .limit(1000),
 
     supabase
@@ -84,11 +84,12 @@ async function FinanceContent() {
     );
   }
 
-  const paymentRows = payments.data ?? [];
+  const allPayments = payments.data ?? [];
+  const paymentRows = allPayments.filter(p => p.status === "verified");
   const expenseRows = expenses.data ?? [];
 
   const incomplete =
-    (payments.count ?? 0) > paymentRows.length ||
+    (payments.count ?? 0) > allPayments.length ||
     (expenses.count ?? 0) > expenseRows.length;
 
   const income = paymentRows.reduce(
@@ -275,6 +276,14 @@ async function FinanceContent() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-[#10141f] p-6">
+        <h2 className="mb-4 text-xl font-bold">Pembayaran Pelanggan</h2>
+        <p className="mb-4 text-sm text-slate-400">Klik nama pelanggan untuk membuka pesanan. Dana masuk dihitung setelah verifikasi.</p>
+        <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-white/10">{['Pelanggan / Pesanan','Nominal','Jenis','Status','Aksi'].map(x=><th key={x} className="p-3">{x}</th>)}</tr></thead><tbody>
+        {allPayments.map(p=>{const o=Array.isArray(p.orders)?p.orders[0]:p.orders; const c=Array.isArray(o?.customers)?o.customers[0]:o?.customers; return <tr key={p.id} className="border-b border-white/10"><td className="p-3"><Link className="font-semibold text-indigo-300 hover:underline" href={'/admin/orders?order='+p.order_id}>{c?.full_name??'Pelanggan'}</Link><p className="text-xs text-slate-400">#{o?.order_number} · {o?.service_title}</p></td><td className="p-3">{rupiah(Number(p.amount))}</td><td className="p-3">{p.payment_type==='down_payment'?'DP':p.payment_type==='final_payment'?'Pelunasan':p.payment_type==='refund'?'Refund':'Cicilan'}</td><td className="p-3">{p.status==='verified'?'Terverifikasi':p.status==='pending'?'Menunggu verifikasi':'Ditolak'}</td><td className="p-3"><Link className="text-indigo-300" href={'/admin/payments?payment='+p.id}>Cek pembayaran ↗</Link></td></tr>})}
+        </tbody></table>{!allPayments.length&&<p className="p-4 text-slate-400">Belum ada pembayaran.</p>}</div>
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-[#10141f] p-6">

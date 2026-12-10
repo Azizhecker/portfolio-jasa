@@ -19,7 +19,6 @@ const navigation = [
   { name: "Layanan", href: "/services" },
   { name: "Daftar Harga", href: "/pricing" },
   { name: "Portofolio", href: "/portfolio" },
-  { name: "Tentang Kami", href: "/about" },
   { name: "FAQ", href: "/faq" },
   { name: "Kontak", href: "/#contact" },
   { name: "Syarat & Ketentuan", href: "/terms" },

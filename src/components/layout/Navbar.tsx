@@ -13,7 +13,6 @@ const navigation = [
   { name: "Layanan", href: "/services" },
   { name: "Harga", href: "/pricing" },
   { name: "Portofolio", href: "/portfolio" },
-  { name: "Tentang", href: "/about" },
   { name: "FAQ", href: "/faq" },
   { name: "Kontak", href: "/#contact" },
 ];

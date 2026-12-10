@@ -53,7 +53,7 @@ async function DashboardContent() {
   ] = await Promise.all([
 
     supabase
-      .from("finance_ledger")
+      .from("payments")
       .select("amount, payment_type", { count: "exact" })
       .eq("status", "verified"),
 

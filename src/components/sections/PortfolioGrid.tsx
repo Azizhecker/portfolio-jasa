@@ -88,7 +88,7 @@ export default function PortfolioGrid({projects}:{projects:Project[]}) {
         </div>
 
         {filteredProjects.length > 0 ? (
-          <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-7 md:grid-cols-2">
             {filteredProjects.map((project) => (
               <ProjectCard
                 key={project.id}

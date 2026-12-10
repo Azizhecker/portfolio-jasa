@@ -9,6 +9,7 @@ export async function saveBusiness(table:string,id:string,form:FormData){
  if(!Object.prototype.hasOwnProperty.call(modules,table)) return 'Modul tidak valid';
  const payload:Record<string,unknown>={};
  for(const field of modules[table].fields){
+  if(table==='projects'&&id&&['description','overview','client','role','technologies','features','demo_url','github_url'].includes(field.key)&&!form.has(field.key))continue;
   const raw=table==='projects'&&field.key==='slug'?normalizeProjectSlug(String(form.get('slug')||form.get('title')||'')):String(form.get(field.key)??'').trim();
   if(raw.length>10000 || (field.required&&!raw)) return `${field.label} tidak valid`;
   if(field.type==='boolean') payload[field.key]=raw==='on';
@@ -19,6 +20,9 @@ export async function saveBusiness(table:string,id:string,form:FormData){
   else payload[field.key]=raw||null;
  }
  if(table==='projects'){
+  if(!id||'description' in payload)payload.description=payload.description??'';
+  if(!id||'overview' in payload)payload.overview=payload.overview??'';
+  if(!payload.thumbnail&&!(payload.gallery as string[]).length)return 'Tambahkan minimal satu gambar portofolio.';
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(payload.slug))||String(payload.slug).length>180)return 'Slug harus berisi huruf kecil, angka, dan tanda hubung, maksimal 180 karakter';
   let check=supabase.from('projects').select('id').eq('slug',payload.slug);
   if(id)check=check.neq('id',id);

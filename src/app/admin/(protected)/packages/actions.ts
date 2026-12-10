@@ -45,7 +45,6 @@ function refreshPages() {
   revalidatePath("/services");
   revalidatePath("/services/[slug]", "page");
   revalidatePath("/pricing");
-  revalidatePath("/about");
   revalidatePath("/order");
   revalidatePath("/");
 }

@@ -25,58 +25,7 @@ async function Content() {
 
       <main className="min-h-screen pt-20">
 
-        <section className="grid-background px-6 py-24 md:py-32">
-          <div className="mx-auto max-w-5xl text-center">
-
-            <div className="mb-7 inline-flex rounded-full border border-indigo-500/20 bg-indigo-500/10 px-5 py-2 text-xs font-semibold tracking-widest text-indigo-400">
-              SELECTED WORKS
-            </div>
-
-            <h1 className="text-5xl font-extrabold leading-tight md:text-7xl">
-              Karya Nyata.
-              <br />
-              <span className="gradient-text">
-                Solusi Digital.
-              </span>
-            </h1>
-
-            <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-slate-400">
-              Eksplorasi berbagai proyek kreatif dan teknologi
-              yang menggabungkan desain, inovasi, dan
-              pemecahan masalah.
-            </p>
-
-            <div className="mt-12 flex flex-wrap justify-center gap-12">
-
-              <div>
-                <p className="text-4xl font-extrabold text-indigo-400">
-                  {projects.length}
-                </p>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  Proyek Portofolio
-                </p>
-              </div>
-
-              <div>
-                <p className="text-4xl font-extrabold text-indigo-400">
-                  {
-                    new Set(
-                      projects.map((item) => item.category)
-                    ).size
-                  }
-                </p>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  Kategori Keahlian
-                </p>
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-
+        <section className="px-6 py-12 text-center"><h1 className="text-4xl font-extrabold md:text-6xl"><span className="gradient-text">Portofolio.</span></h1></section>
         <PortfolioGrid projects={projects}/>
 
         <section className="px-6 pb-24">

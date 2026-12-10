@@ -135,7 +135,6 @@ function refreshPages() {
   revalidatePath("/");
   revalidatePath("/services");
   revalidatePath("/pricing");
-  revalidatePath("/about");
   revalidatePath("/order");
   revalidatePath("/admin/packages");
   revalidatePath("/services/[slug]", "page");
