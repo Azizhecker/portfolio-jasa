@@ -1,6 +1,7 @@
 'use server';
 import {createClient} from '@/lib/supabase/server';
 import {redirect} from 'next/navigation';
+import {customerDestination} from '@/lib/auth/customer-destination';
 export type AccountState = {kind:'idle'|'error'|'registered'|'login'; message:string; email?:string; destination?:string};
 export async function accountAction(_:AccountState,form:FormData):Promise<AccountState>{
  const db=await createClient();
@@ -19,9 +20,6 @@ export async function accountAction(_:AccountState,form:FormData):Promise<Accoun
  const r=await db.auth.signInWithPassword({email,password});
  if(r.error||!r.data.session)return fail('Email atau kata sandi salah, atau akun belum aktif.');
  const next=String(form.get('next')??'');
- const p=new URLSearchParams(next.startsWith('/order?')?next.slice(7):'');
- const safe=new URLSearchParams();
- for(const k of ['service','package']){const v=p.get(k);if(v)safe.set(k,v);}
- return {kind:'login',message:'Login berhasil. Mengalihkan...',destination:next==='/order'||next.startsWith('/order?')?'/order'+(safe.size?'?'+safe.toString():''):'/dashboard'};
+ return {kind:'login',message:'Login berhasil. Mengalihkan...',destination:customerDestination(next)};
 }
 export async function signOut(){const db=await createClient();await db.auth.signOut();redirect('/account');}

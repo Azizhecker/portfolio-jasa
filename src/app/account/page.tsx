@@ -4,9 +4,31 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, LayoutDashboard, Sparkles } from "lucide-react";
 import { accountAction, type AccountState } from "./actions";
+import { createClient } from "@/lib/supabase/client";
+import { customerDestination } from "@/lib/auth/customer-destination";
 
 function AccountContent() {
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState(params.has("oauth_error") ? "Login Google gagal atau dibatalkan. Silakan coba lagi." : "");
+  async function loginGoogle() {
+    setGoogleBusy(true);
+    setGoogleError("");
+    try {
+      const callback = new URL("/auth/callback", window.location.origin);
+      callback.searchParams.set("next", customerDestination(next));
+      const { data, error } = await createClient().auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" }, skipBrowserRedirect: true },
+      });
+      if (error || !data.url) throw new Error("OAuth failed");
+      window.location.assign(data.url);
+    } catch {
+      setGoogleError("Tidak dapat membuka login Google. Silakan coba lagi.");
+      setGoogleBusy(false);
+    }
+  }
   const [mode, setMode] = useState<"login" | "register">("login");
   const [visible, setVisible] = useState(false);
   const [result, action, busy] = useActionState(accountAction, {kind:"idle",message:""} as AccountState);
@@ -50,9 +72,15 @@ function AccountContent() {
                 <div><label htmlFor="email" className="mb-2 block text-sm font-medium">Alamat email</label><div className="relative"><Mail size={19} className="absolute left-4 top-4 text-slate-500"/><input id="email" name="email" value={email} onChange={e=>setEmail(e.target.value)} type="email" autoComplete="email" placeholder="nama@email.com" required className={field}/></div></div>
                 <div><label htmlFor="password" className="mb-2 block text-sm font-medium">Kata sandi</label><div className="relative"><LockKeyhole size={19} className="absolute left-4 top-4 text-slate-500"/><input id="password" name="password" value={password} onChange={e=>setPassword(e.target.value)} type={visible ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} minLength={8} placeholder="Minimal 8 karakter" required className={field}/><button type="button" aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setVisible(v => !v)} className="absolute right-4 top-4 text-slate-400">{visible ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></div>
                 {message && <p role="status" className={result.kind === "registered" || result.kind === "login" ? "rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-300" : "rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300"}>{message}</p>}
-                <button disabled={busy || result.kind === "login"} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 font-semibold transition hover:bg-indigo-500 disabled:opacity-50">{busy ? "Memproses..." : register ? "Daftar akun" : "Masuk ke akun"}<ArrowRight size={18}/></button>
+                <button disabled={busy || googleBusy || result.kind === "login"} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 font-semibold transition hover:bg-indigo-500 disabled:opacity-50">{busy ? "Memproses..." : register ? "Daftar akun" : "Masuk ke akun"}<ArrowRight size={18}/></button>
               </form>
-              <p className="mt-6 text-center text-sm text-slate-400">{register ? "Sudah punya akun?" : "Belum punya akun?"} <button type="button" disabled={busy || result.kind === "login"} onClick={() => {setMode(register ? "login" : "register");setPassword("");setShowMessage(false);}} className="font-semibold text-indigo-400 hover:underline">{register ? "Masuk" : "Daftar sekarang"}</button></p>
+              <div className="my-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-white/10"/>atau lanjutkan dengan<span className="h-px flex-1 bg-white/10"/></div>
+              {googleError && <p role="alert" className="mb-3 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{googleError}</p>}
+              <button type="button" onClick={loginGoogle} disabled={busy || googleBusy || result.kind === "login"} className="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3.5 font-semibold text-slate-900 transition hover:bg-slate-200 disabled:opacity-50">
+                <svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.76 7.18l7.73 6C44.42 38.03 46.98 31.86 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.5 24c0-1.59.27-3.13.76-4.59l-7.97-6.19a24 24 0 0 0 0 21.56z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6C30.03 37.65 27.26 38.5 24 38.5c-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                {googleBusy ? "Menghubungkan ke Google..." : "Lanjutkan dengan Google"}
+              </button>
+              <p className="mt-6 text-center text-sm text-slate-400">{register ? "Sudah punya akun?" : "Belum punya akun?"} <button type="button" disabled={busy || googleBusy || result.kind === "login"} onClick={() => {setMode(register ? "login" : "register");setPassword("");setShowMessage(false);}} className="font-semibold text-indigo-400 hover:underline">{register ? "Masuk" : "Daftar sekarang"}</button></p>
               <p className="mt-8 text-center text-xs text-slate-500"><Link href="/terms" className="hover:underline">Syarat & Ketentuan</Link> · <Link href="/privacy" className="hover:underline">Kebijakan Privasi</Link></p>
             </div>
           </section>
