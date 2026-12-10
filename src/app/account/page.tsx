@@ -1,15 +1,24 @@
 "use client";
-import { Suspense, useActionState, useState } from "react";
+import { Suspense, useActionState, useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, LayoutDashboard, Sparkles } from "lucide-react";
-import { accountAction } from "./actions";
+import { accountAction, type AccountState } from "./actions";
 
 function AccountContent() {
   const next = useSearchParams().get("next") ?? "";
   const [mode, setMode] = useState<"login" | "register">("login");
   const [visible, setVisible] = useState(false);
-  const [message, action, busy] = useActionState(accountAction, "");
+  const [result, action, busy] = useActionState(accountAction, {kind:"idle",message:""} as AccountState);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showMessage, setShowMessage] = useState(true);
+  useEffect(() => {
+    setShowMessage(true);
+    if(result.kind === "registered") { setMode("login"); setPassword(""); setVisible(false); }
+    if(result.kind === "login" && result.destination) window.location.replace(result.destination);
+  }, [result]);
+  const message = showMessage ? result.message : "";
   const register = mode === "register";
   const field = "w-full rounded-xl border border-white/10 bg-[#080b12] py-3.5 pl-11 pr-12 text-sm text-white outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 autofill:shadow-[inset_0_0_0_1000px_#080b12] autofill:[-webkit-text-fill-color:white]";
   return (
@@ -38,12 +47,12 @@ function AccountContent() {
               <form action={action} className="mt-7 space-y-5">
                 <input type="hidden" name="next" value={next}/>
                 <input type="hidden" name="mode" value={mode}/>
-                <div><label htmlFor="email" className="mb-2 block text-sm font-medium">Alamat email</label><div className="relative"><Mail size={19} className="absolute left-4 top-4 text-slate-500"/><input id="email" name="email" type="email" autoComplete="email" placeholder="nama@email.com" required className={field}/></div></div>
-                <div><label htmlFor="password" className="mb-2 block text-sm font-medium">Kata sandi</label><div className="relative"><LockKeyhole size={19} className="absolute left-4 top-4 text-slate-500"/><input id="password" name="password" type={visible ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} minLength={8} placeholder="Minimal 8 karakter" required className={field}/><button type="button" aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setVisible(v => !v)} className="absolute right-4 top-4 text-slate-400">{visible ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></div>
-                {message && <p role="status" className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-3 text-sm text-indigo-200">{message}</p>}
-                <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 font-semibold transition hover:bg-indigo-500 disabled:opacity-50">{busy ? "Memproses..." : register ? "Daftar akun" : "Masuk ke akun"}<ArrowRight size={18}/></button>
+                <div><label htmlFor="email" className="mb-2 block text-sm font-medium">Alamat email</label><div className="relative"><Mail size={19} className="absolute left-4 top-4 text-slate-500"/><input id="email" name="email" value={email} onChange={e=>setEmail(e.target.value)} type="email" autoComplete="email" placeholder="nama@email.com" required className={field}/></div></div>
+                <div><label htmlFor="password" className="mb-2 block text-sm font-medium">Kata sandi</label><div className="relative"><LockKeyhole size={19} className="absolute left-4 top-4 text-slate-500"/><input id="password" name="password" value={password} onChange={e=>setPassword(e.target.value)} type={visible ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} minLength={8} placeholder="Minimal 8 karakter" required className={field}/><button type="button" aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setVisible(v => !v)} className="absolute right-4 top-4 text-slate-400">{visible ? <EyeOff size={19}/> : <Eye size={19}/>}</button></div></div>
+                {message && <p role="status" className={result.kind === "registered" || result.kind === "login" ? "rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-300" : "rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300"}>{message}</p>}
+                <button disabled={busy || result.kind === "login"} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-4 font-semibold transition hover:bg-indigo-500 disabled:opacity-50">{busy ? "Memproses..." : register ? "Daftar akun" : "Masuk ke akun"}<ArrowRight size={18}/></button>
               </form>
-              <p className="mt-6 text-center text-sm text-slate-400">{register ? "Sudah punya akun?" : "Belum punya akun?"} <button type="button" disabled={busy} onClick={() => setMode(register ? "login" : "register")} className="font-semibold text-indigo-400 hover:underline">{register ? "Masuk" : "Daftar sekarang"}</button></p>
+              <p className="mt-6 text-center text-sm text-slate-400">{register ? "Sudah punya akun?" : "Belum punya akun?"} <button type="button" disabled={busy || result.kind === "login"} onClick={() => {setMode(register ? "login" : "register");setPassword("");setShowMessage(false);}} className="font-semibold text-indigo-400 hover:underline">{register ? "Masuk" : "Daftar sekarang"}</button></p>
               <p className="mt-8 text-center text-xs text-slate-500"><Link href="/terms" className="hover:underline">Syarat & Ketentuan</Link> · <Link href="/privacy" className="hover:underline">Kebijakan Privasi</Link></p>
             </div>
           </section>
