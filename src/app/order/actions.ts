@@ -32,15 +32,19 @@ export async function submitOrder(input:unknown){
      const previous=await db.from('order_email_notifications').select('status').eq('order_number',number).single();
      notified=previous.data?.status==='accepted';
    } else if(!claim.error) {
-     const rupiah=(n:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
-     notified=await sendOrderEmail(number, [
-       '🔔 PESANAN BARU — AzizBrandEskom', `Nomor: #${number}`,
-       `Nama: ${customer.data.full_name}`, `WhatsApp: ${customer.data.phone}`, `Email: ${v.email || user.email || "Tidak tersedia"}`,
-       `Layanan: ${o.service_title}`, `Paket: ${o.package_title}`,
-       `Total: ${rupiah(Number(o.total_price))}`, `Estimasi DP 50%: ${rupiah(Math.ceil(Number(o.total_price)/2))}`,
-       `Deadline: ${o.deadline||'Fleksibel'}`, `Deskripsi: ${v.description}`,
-       'Silakan periksa dashboard admin.'
-     ].join('\n'));
+
+notified = await sendOrderEmail(number, {
+  name: customer.data.full_name,
+  phone: customer.data.phone,
+  email: v.email || user.email || "Tidak tersedia",
+  service: o.service_title,
+  packageName: o.package_title,
+  total: Number(o.total_price),
+  downPayment: Math.ceil(Number(o.total_price) / 2),
+  deadline: o.deadline || "Fleksibel",
+  description: v.description,
+});
+
      const update=await db.from('order_email_notifications').update({status:notified?'accepted':'failed'}).eq('order_number',number);
      if(update.error) console.error('Order notification status update failed',update.error.code);
    } else console.error('Order notification claim failed',claim.error.code);
