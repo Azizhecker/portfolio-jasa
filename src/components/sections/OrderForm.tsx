@@ -2,9 +2,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 import {
   formatRupiah,
@@ -17,11 +17,11 @@ import { submitOrder } from "@/app/order/actions";
 const fieldClass =
   "w-full rounded-xl border border-white/10 bg-[#10141f] px-4 py-3.5 text-sm text-white outline-none focus:border-indigo-500";
 
-export default function OrderForm({services,serviceDetails,whatsapp}: {services: Service[]; serviceDetails: Record<string,ServiceDetail>; whatsapp:string}) {
+export default function OrderForm({services,serviceDetails}: {services: Service[]; serviceDetails: Record<string,ServiceDetail>}) {
   const router = useRouter();
   const requestId=useRef("");const locked=useRef(false);
   const [checking,setChecking] = useState(false);
-  const [confirmation, setConfirmation] = useState<{number:string; url:string} | null>(null);
+  const [confirmation, setConfirmation] = useState<{number:string; notified:boolean} | null>(null);
   const searchParams = useSearchParams();
 
   const requestedService =
@@ -87,14 +87,6 @@ export default function OrderForm({services,serviceDetails,whatsapp}: {services:
     setError("");
 
     if (invalidLink) { setError("Paket pada tautan tidak tersedia. Pilih paket lain secara manual."); return; }
-    const adminPhone = whatsapp.replace(/[^0-9]/g, "").replace(/^0/, "62");
-    if (!/^62[0-9]{8,15}$/.test(adminPhone)) {
-      setError(
-        "Nomor WhatsApp bisnis belum dikonfigurasi."
-      );
-      return;
-    }
-
     if (!agreement) {
       setError(
         "Silakan setujui ketentuan pemesanan."
@@ -107,39 +99,27 @@ export default function OrderForm({services,serviceDetails,whatsapp}: {services:
     if(description.trim().length<5){setError("Deskripsi proyek minimal 5 karakter.");return;}
     locked.current=true; if(!requestId.current)requestId.current=crypto.randomUUID();
     setChecking(true);
-    const whatsappTab = window.open("about:blank", "_blank");
-    if (whatsappTab) whatsappTab.opener = null;
-    let orderNumber:string;
     try {
       const result=await submitOrder({requestId:requestId.current,slug:selectedService.slug,id:selectedPackage.id,price:selectedPackage.price,name,phone,email,description,deadline,agreement});
-      if(!result.ok||!result.number){whatsappTab?.close();setError(result.message??"Pemesanan gagal");locked.current=false;setChecking(false);return;}
-      orderNumber=result.number;
-    } catch {whatsappTab?.close();setError("Pemesanan gagal. Hubungi admin sebelum mencoba ulang.");locked.current=false;setChecking(false);return;}
-    const message = [
-      "Halo Admin AzizBrandEskom, saya ingin mengonfirmasi pesanan.",
-      `Nomor pesanan: #${orderNumber}`,
-      `Nama: ${name.trim()}`,
-      `Layanan: ${selectedService.title}`,
-      `Paket: ${selectedPackage.title}`,
-      `Harga: ${formatRupiah(selectedPackage.price)}`,
-      `Estimasi DP 50%: ${formatRupiah(Math.ceil(selectedPackage.price / 2))}`,
-      `Deadline: ${deadline || "Belum ditentukan"}`,
-      `Deskripsi: ${description.trim()}`,
-    ].join("\n");
-    const url = `https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`;
-    setConfirmation({number:orderNumber,url});
-    setChecking(false);
-    if (whatsappTab && !whatsappTab.closed) whatsappTab.location.replace(url);
+      if(!result.ok||!result.number){setError(result.message??"Pemesanan gagal");locked.current=false;setChecking(false);return;}
+      setConfirmation({number:result.number,notified:result.notified===true});
+    } catch {setError("Status pesanan belum diketahui. Coba lagi dengan formulir yang sama.");locked.current=false;}
+    finally {setChecking(false);}
   }
 
+  useEffect(()=>{
+    if(!confirmation)return;
+    const timer=window.setTimeout(()=>router.replace("/"),4000);
+    return ()=>window.clearTimeout(timer);
+  },[confirmation,router]);
+
   if (confirmation) return (
-    <section className="mx-auto max-w-xl space-y-5 rounded-3xl border border-white/10 bg-[#10141f] p-6 text-center sm:p-8">
-      <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400"><MessageCircle size={32}/></div>
+    <section role="status" className="mx-auto max-w-xl space-y-5 rounded-3xl border border-white/10 bg-[#10141f] p-6 text-center sm:p-8">
+      <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400"><CheckCircle2 size={32}/></div>
       <h2 className="text-2xl font-bold">Pesanan berhasil dibuat!</h2>
-      <p className="text-slate-400">Pesanan #{confirmation.number} sudah tersimpan. Kirim pesan yang telah disiapkan ke WhatsApp admin, lalu kembali ke halaman ini.</p>
-      <a href={confirmation.url} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-500"><MessageCircle size={20}/> Buka WhatsApp admin</a>
-      <button type="button" onClick={()=>router.replace("/dashboard?view=orders&success="+encodeURIComponent(confirmation.number))} className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-500">Kembali ke akun pelanggan</button>
-      <p className="text-xs text-slate-400">Tidak perlu membuat pesanan ulang. Website tidak dapat memeriksa apakah pesan WhatsApp sudah dikirim.</p>
+      <p className="text-slate-400">Pesanan #{confirmation.number} sudah tersimpan. {confirmation.notified ? "Notifikasi email telah diterima layanan pengiriman." : "Pesanan tersedia di dashboard admin. Notifikasi email belum terkonfirmasi."}</p>
+      <p className="text-sm text-slate-400">Anda akan kembali ke beranda secara otomatis.</p>
+      <button type="button" onClick={()=>router.replace("/")} className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white">Kembali ke beranda</button>
     </section>
   );
 
@@ -421,13 +401,13 @@ export default function OrderForm({services,serviceDetails,whatsapp}: {services:
             disabled={checking}
           className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-emerald-600 px-4 py-4 font-semibold transition hover:bg-emerald-500"
         >
-          <MessageCircle size={21} />
+          <CheckCircle2 size={21} />
           {checking?"Menyimpan pesanan...":"Buat Pesanan"}
         </button>
 
         <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
           Tidak ada pembayaran otomatis.
-          Pesanan akan dikonfirmasi melalui WhatsApp.
+          Pesanan tersimpan di sistem dan admin menerima notifikasi melalui email.
         </p>
 
       </aside>

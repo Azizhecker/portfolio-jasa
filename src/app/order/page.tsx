@@ -9,7 +9,6 @@ import Footer from "@/components/layout/Footer";
 import OrderForm from "@/components/sections/OrderForm";
 
 import { getPublicCatalog } from "@/lib/public-catalog";
-import { getSettings } from "@/lib/public-business";
 import { createClient } from "@/lib/supabase/server";
 
 type Query = Promise<{
@@ -63,10 +62,7 @@ async function OrderContent({
   }
 
   // Mengambil pengaturan website dan katalog layanan.
-  const [settings, catalog] = await Promise.all([
-    getSettings(),
-    getPublicCatalog(),
-  ]);
+  const catalog = await getPublicCatalog();
 
   const { services, serviceDetails } = catalog;
 
@@ -91,7 +87,6 @@ async function OrderContent({
     <OrderForm
       services={available}
       serviceDetails={serviceDetails}
-      whatsapp={settings.whatsapp}
     />
   );
 }
