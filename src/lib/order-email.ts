@@ -70,7 +70,7 @@ export async function sendOrderEmail(
   }
 
   const adminUrl =
-    "https://portfolio-jasa.vercel.app/admin";
+    "https://azizbrandeskom.vercel.app/admin";
 
   const phone = data.phone
     .replace(/[^0-9]/g, "")
