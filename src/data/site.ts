@@ -7,7 +7,7 @@ export const siteConfig = {
   tagline: "Creative Ideas. Digital Solutions.",
 
   description:
-    "AzizBrandEskom adalah Creative & Technology Studio yang menyediakan layanan desain grafis, pengembangan website, multimedia, pengolahan data, dan digital marketing.",
+  "AzizBrandEskom adalah Creative & Technology Studio di Aceh yang menyediakan jasa desain grafis, pembuatan website, desain logo, multimedia, pengolahan data, dan solusi digital profesional untuk bisnis dan UMKM di Indonesia.",
 
   whatsapp:
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
