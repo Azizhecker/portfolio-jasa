@@ -13,7 +13,7 @@ export const profile = {
   biography:
     "Melalui AzizBrandEskom, saya menggabungkan kreativitas dan teknologi untuk membantu individu, UMKM, organisasi, dan perusahaan dalam mengembangkan solusi digital yang profesional, fungsional, dan sesuai dengan kebutuhan.",
 
-  location: "Aceh, Indonesia",
+  location: "Indonesia",
 
   // Isi setelah foto asli dimasukkan.
   photo: "/images/profile/ppku.png",

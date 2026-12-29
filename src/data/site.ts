@@ -15,7 +15,7 @@ export const siteConfig = {
   email:
     process.env.NEXT_PUBLIC_BUSINESS_EMAIL || "",
 
-  location: "Aceh, Indonesia",
+  location: "Indonesia",
 };
 
 export function whatsappLink(service?: string) {
